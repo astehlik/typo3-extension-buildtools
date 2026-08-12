@@ -17,14 +17,13 @@ final class CheckPhpStanCommand extends AbstractT3Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $configPath = is_file('Build/phpstan/phpstan.local.neon')
-            ? 'Build/phpstan/phpstan.local.neon'
-            : 'Build/phpstan/phpstan.ci.neon';
+        // Mirrors t3_run_tests.sh: phpstan.ci.neon when the "CI" env var is "true" (set by
+        // GitHub Actions and other CI systems), phpstan.local.neon otherwise.
+        $configFile = getenv('CI') === 'true' ? 'phpstan.ci.neon' : 'phpstan.local.neon';
+        $configPath = 'Build/phpstan/' . $configFile;
 
         if (!is_file($configPath)) {
-            $output->writeln(
-                '<error>No Build/phpstan/phpstan.local.neon or Build/phpstan/phpstan.ci.neon found.</error>',
-            );
+            $output->writeln('<error>No ' . $configPath . ' found.</error>');
 
             return self::INVALID;
         }

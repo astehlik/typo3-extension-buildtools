@@ -86,10 +86,7 @@ jobs:
       - uses: astehlik/typo3-extension-buildtools/actions/composer@TYPO3_14 # zizmor: ignore[unpinned-uses] intentionally tracks this branch so consumers get composer-action updates automatically
         with:
           php_version: ${{ matrix.php_version }}
-      - run: |
-          bash bin/t3_run_tests.sh -s unit -p ${MATRIX_PHP_VERSION}
-        env:
-          MATRIX_PHP_VERSION: ${{ matrix.php_version }}
+      - run: composer t3:check:tests:unit
 
   'php-functional-tests-sqlite':
     name: 'Functional tests on SQLite'
@@ -152,10 +149,7 @@ jobs:
       - uses: astehlik/typo3-extension-buildtools/actions/composer@TYPO3_14 # zizmor: ignore[unpinned-uses] intentionally tracks this branch so consumers get composer-action updates automatically
         with:
           php_version: ${{ matrix.php_version }}
-      - run: |
-          bash bin/t3_run_tests.sh -s lintPhp -p ${MATRIX_PHP_VERSION}
-        env:
-          MATRIX_PHP_VERSION: ${{ matrix.php_version }}
+      - run: composer t3:check:php:lint
 
   'phpstan':
     name: 'PHPStan'
@@ -167,11 +161,8 @@ jobs:
       - uses: astehlik/typo3-extension-buildtools/actions/composer@TYPO3_14 # zizmor: ignore[unpinned-uses] intentionally tracks this branch so consumers get composer-action updates automatically
         with:
           php_version: '${{ inputs.php-version-main }}'
-      - run: |
-          test ! -f Tests/codeception.yml && echo "Skipping codeception build" || php bin/codecept build -c Tests/codeception.yml
-          bash bin/t3_run_tests.sh -s phpstan -p ${INPUTS_PHP_VERSION_MAIN}
-        env:
-          INPUTS_PHP_VERSION_MAIN: ${{ inputs.php-version-main }}
+      - run: test ! -f Tests/codeception.yml && echo "Skipping codeception build" || php bin/codecept build -c Tests/codeception.yml
+      - run: composer t3:check:php:stan
 
   'typo3-scan':
     name: 'Scan for deprecated and breaking code using typo3scan'
