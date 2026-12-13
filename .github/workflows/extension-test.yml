@@ -135,6 +135,15 @@ jobs:
           test ! -f Tests/codeception.yml && echo "Skipping acceptance tests" || bash bin/t3_run_tests.sh -s acceptance -d mariadb -b docker -p ${INPUTS_PHP_VERSION_MAIN} -b docker
         env:
           INPUTS_PHP_VERSION_MAIN: ${{ inputs.php-version-main }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: failure()
+        with:
+          name: acceptance-reports
+          path: |
+            .Build/Web/typo3temp/var/tests/AcceptanceReports/
+            .Build/Web/typo3temp/var/tests/acceptance/typo3temp/var/log/
+          if-no-files-found: ignore
+          retention-days: 7
 
   'php-lint':
     name: 'PHP linting'
