@@ -129,6 +129,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astehlik/typo3-extension-buildtools/actions/composer@TYPO3_14 # zizmor: ignore[unpinned-uses] intentionally tracks this branch so consumers get composer-action updates automatically
+        with:
+          php_version: ${{ inputs.php-version-main }}
       - run: |
           rm -f .Build/Web/typo3/sysext/* .Build/Web/typo3conf/ext/*
           composer run post-autoload-dump
